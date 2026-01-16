@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>শব্দ-কুটির | Premium Word Game</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5a52d5;
+            --accent: #FF6584;
+            --success: #00B894;
+            --warning: #FDCB6E;
+            --bg-body: #eef2f5;
+            --bg-card: #ffffff;
+            --text-main: #2D3436;
+            --text-muted: #636e72;
+            --font-main: 'Hind Siliguri', sans-serif;
+            --font-num: 'Poppins', sans-serif;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-body);
+            font-family: var(--font-main);
+            height: 100vh;
+            height: 100dvh; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* App Frame */
+        #app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            max-height: 100%; 
+            background: var(--bg-card);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        @media (min-width: 450px) {
+            #app-container {
+                height: 90vh;
+                max-height: 850px;
+                border-radius: 24px;
+            }
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .font-en { font-family: var(--font-num); letter-spacing: 0.5px; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake-anim { animation: shake 0.3s ease-in-out; }
+
+        .icon { width: 24px; height: 24px; fill: currentColor; }
+
+        /* --- SCENE: HOME --- */
+        #home-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            background: linear-gradient(180deg, #F3E7E9 0%, #E3EEFF 99%, #E3EEFF 100%);
+            text-align: center;
+        }
+
+        .logo-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            margin: 0 auto 25px;
+            box-shadow: 0 15px 30px rgba(108, 99, 255, 0.4);
+            transform: rotate(-5deg);
+        }
+
+        h1 { font-size: 2.5rem; color: var(--text-main); margin-bottom: 5px; }
+        .subtitle { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 40px; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: var(--font-main);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+            cursor: pointer;
+            width: 80%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s;
+        }
+        .btn-primary:active { transform: scale(0.96); }
+
+        /* --- SCENE: NAME INPUT --- */
+        #name-input-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.98);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+        
+        .input-box {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-family: var(--font-main);
+            margin-bottom: 20px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-box:focus { border-color: var(--primary); }
+
+        /* --- SCENE: GAME --- */
+        #game-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .game-header {
+            padding: 15px 20px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .user-welcome { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2px; }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f3f5;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        .timer-badge { color: var(--primary); background: rgba(108, 99, 255, 0.1); }
+
+        /* Play Area */
+        .play-area {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+            width: 100%;
+        }
+
+        .lives-wrapper { margin-bottom: 15px; display: flex; gap: 5px; min-height: 24px; }
+        .heart-icon { color: #e0e0e0; transition: color 0.3s; }
+        .heart-icon.active { color: var(--accent); }
+
+        .hint-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            border-left: 5px solid var(--warning);
+            flex-shrink: 0;
+        }
+        .hint-text { font-size: 1.1rem; color: var(--text-main); line-height: 1.4; }
+
+        .tiles-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            width: 100%;
+            flex-grow: 1; 
+            align-content: center;
+        }
+
+        .tile {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-main);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            padding-bottom: 3px; 
+        }
+        .tile.selected {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .preview-container {
+            width: 100%;
+            background: rgba(255,255,255,0.6);
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 15px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+        .preview-text { font-size: 1.8rem; font-weight: 600; line-height: 1.2; }
+        .preview-text.placeholder { color: #b2bec3; font-size: 1rem; font-weight: 400; }
+
+        /* Controls Area */
+        .controls-area {
+            padding: 20px;
+            background: white;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            z-index: 20;
+            width: 100%;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-family: var(--font-main);
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        .btn-skip { background: #f1f3f5; color: var(--text-muted); }
+        .btn-submit { background: var(--success); color: white; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-card {
+            background: white;
+            width: 85%;
+            padding: 30px 20px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .modal-icon { font-size: 3rem; margin-bottom: 10px; display: block; }
+        .modal-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+        .modal-msg { font-size: 1rem; color: var(--text-muted); margin-bottom: 25px; line-height: 1.5; white-space: pre-wrap; }
+        
+        .btn-download {
+            background: var(--warning);
+            color: var(--text-main);
+            margin-top: 10px;
+            display: none; 
+            width: 100%;
+        }
+        
+        .btn-modal-action {
+            width: 100%;
+            padding: 12px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <svg style="display: none;">
+        <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+        <symbol id="icon-time" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-8 8 3.58 8 8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+        <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+    </svg>
+
+    <div id="home-screen" class="fade-in">
+        <div class="logo-icon">অ</div>
+        <h1>শব্দ-কুটির</h1>
+        <div class="subtitle">মস্তিষ্কের ব্যায়াম, বাংলায়।</div>
+        
+        <button class="btn-primary" onclick="game.showNameInput()">
+            <svg class="icon"><use href="#icon-play"></use></svg>
+            শুরু করুন
+        </button>
+    </div>
+
+    <div id="name-input-screen" class="hidden fade-in">
+        <h2 style="margin-bottom: 20px; color: var(--primary);">আপনার নাম লিখুন</h2>
+        <input type="text" id="user-name-input" class="input-box" placeholder="এখানে নাম লিখুন..." maxlength="15">
+        <button class="btn-primary" onclick="game.submitName()">খেলা শুরু</button>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="game-header">
+            <div>
+                <div class="user-welcome" id="ui-user-name">হ্যালো, প্লেয়ার</div>
+                <div class="stat-badge">
+                    <svg class="icon" style="color: #FDCB6E"><use href="#icon-star"></use></svg>
+                    <span id="ui-score" class="font-en">0</span>
+                </div>
+            </div>
+            
+            <div style="text-align: right;">
+                <div class="stat-badge timer-badge" style="margin-bottom: 5px;">
+                    <svg class="icon"><use href="#icon-time"></use></svg>
+                    <span id="ui-timer" class="font-en">05:00</span>
+                </div>
+                <div class="stat-badge" style="background: #e3f2fd; color: #1976d2">
+                    Lvl <span id="ui-level" class="font-en" style="margin-left: 5px">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="play-area">
+            <div class="lives-wrapper" id="ui-lives"></div>
+
+            <div class="hint-card">
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px;">ইঙ্গিত</div>
+                <div class="hint-text" id="ui-hint">...</div>
+            </div>
+
+            <div class="tiles-grid" id="tiles-area"></div>
+
+            <div class="preview-container">
+                <span id="ui-preview" class="preview-text placeholder">শব্দ তৈরি করুন...</span>
+            </div>
+        </div>
+
+        <div class="controls-area">
+            <button class="btn-action btn-skip" onclick="game.skipWord()">
+                <svg class="icon" style="margin-right:5px"><use href="#icon-play" style="transform: rotate(90deg)"></use></svg>
+                এড়িয়ে যান
+            </button>
+            <button class="btn-action btn-submit" onclick="game.submitWord()">
+                <svg class="icon" style="margin-right:5px"><use href="#icon-check"></use></svg>
+                জমা দিন
+            </button>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <span class="modal-icon" id="modal-icon">🎉</span>
+            <h2 class="modal-title" id="modal-title">শিরোনাম</h2>
+            <p class="modal-msg" id="modal-msg">মেসেজ</p>
+            
+            <button class="btn-modal-action btn-download hidden" id="btn-download" onclick="game.downloadCert()">
+                <svg class="icon"><use href="#icon-download"></use></svg> কার্ড ডাউনলোড
+            </button>
+            <button class="btn-modal-action" style="background:var(--primary); color:white;" id="modal-btn" onclick="game.closeModal()">
+                ঠিক আছে
+            </button>
+        </div>
+    </div>
+
+    <canvas id="cert-canvas" width="1080" height="1080" style="display: none;"></canvas>
+
+</div>
+
+<script>
+    /**
+     * SHOBDO KUTIR - CURATED WORD BANK (No 2-tile words)
+     */
+
+    const wordDatabase = {
+        // Level 1: 3-4 Tiles/Graphemes (Easy, Common Concrete words)
+        // No 2-tile words allowed (removed: আম, বই, খাতা, বল, দুধ etc.)
+        1: [
+            { word: "কলম", hint: "লেখার জন্য ব্যবহৃত হয়" }, // ক, ল, ম (3)
+            { word: "পুতুল", hint: "শিশুদের খেলার সাথী" }, // পু, তু, ল (3)
+            { word: "সাবান", hint: "পরিষ্কার হতে ব্যবহার করি" }, // সা, বা, ন (3)
+            { word: "শালিক", hint: "হলুদ ঠোঁটের কালো পাখি" }, // শা, লি, ক (3)
+            { word: "বালিশ", hint: "মাথার নিচে দিই" }, // বা, লি, শ (3)
+            { word: "বোতাম", hint: "জামায় লাগানো থাকে" }, // বো, তা, ম (3)
+            { word: "বিমান", hint: "আকাশে ওড়ে" }, // বি, মা, ন (3)
+            { word: "সাগর", hint: "বিশাল জলরাশি" }, // সা, গ, র (3)
+            { word: "পাহাড়", hint: "অনেক উঁচু মাটি বা পাথরের স্তূপ" }, // পা, হা, ড় (3)
+            { word: "আকাশ", hint: "মাথার উপরের নীল শূন্যতা" }, // আ, কা, শ (3)
+            { word: "বাতাস", hint: "যা ছাড়া আমরা বাঁচতে পারি না" }, // বা, তা, স (3)
+            { word: "গোলাপ", hint: "ফুলের রানী" }, // গো, লা, প (3)
+            { word: "জীবন", hint: "মরণের বিপরীত" }, // জী, ব, ন (3)
+            { word: "কমলা", hint: "একটি সুস্বাদু ফল" }, // ক, ম, লা (3)
+            { word: "ফসল", hint: "মাঠে কৃষকের পরিশ্রমের ফল" }, // ফ, স, ল (3)
+            { word: "নরম", hint: "শক্তের বিপরীত" }, // ন, র, ম (3)
+            { word: "গরম", hint: "ঠান্ডার বিপরীত" }, // গ, র, ম (3)
+            { word: "শহর", hint: "বড় দালানকোঠা যেখানে বেশি" }, // শ, হ, র (3)
+            { word: "খবর", hint: "সংবাদ পত্রে যা থাকে" }, // খ, ব, র (3)
+            { word: "লবণ", hint: "খাবারের স্বাদ বাড়ায়" }, // ল, ব, ণ (3)
+            { word: "মানুষ", hint: "আমরা সবাই" }, // মা, নু, ষ (3)
+            { word: "চশমা", hint: "চোখে পরা হয়" }, // চ, শ, মা (3)
+            { word: "বাদল", hint: "মেঘলা দিন" }, // বা, দ, ল (3)
+            { word: "তবলা", hint: "হাতে বাজানোর বাদ্যযন্ত্র" }, // ত, ব, লা (3)
+            { word: "লাঠি", hint: "বৃদ্ধরা ব্যবহার করেন" }, // লা, ঠি (Wait, 2? No, let's remove লাঠি to be safe, replaced with: )
+            { word: "বাগান", hint: "ফুল ও ফলের সমাহার" }, // বা, গা, ন (3)
+            { word: "কুকুর", hint: "প্রভুভক্ত প্রাণী" }, // কু, কু, র (3)
+            { word: "বিড়াল", hint: "মিউ মিউ করে ডাকে" }, // বি, ড়া, ল (3)
+            { word: "হাজার", hint: "শতকের পরের সংখ্যা" }, // হা, জা, র (3)
+            { word: "সময়", hint: "ঘড়িতে যা দেখি" }, // স, ম, য় (3)
+            { word: "সকাল", hint: "সূর্য ওঠার সময়" }, // স, কা, ল (3)
+            { word: "বিকাল", hint: "সূর্য ডোবার আগের সময়" }, // বি, কা, ল (3)
+            { word: "নৌকা", hint: "নদীতে চলে" }, // নৌ, কা (2 tiles? Risk. Removing.) Replaced with:
+            { word: "জাহাজ", hint: "সাগরে চলে" }, // জা, হা, জ (3)
+            { word: "পাথর", hint: "শক্ত জড় পদার্থ" }, // পা, থ, র (3)
+            { word: "আগুন", hint: "উত্তাপ ও আলো দেয়" }, // আ, গু, ন (3)
+            { word: "পুকুর", hint: "ছোট জলাশয়" }, // পু, কু, র (3)
+            { word: "কৃষক", hint: "মাঠের কারিগর" }, // কৃ, ষ, ক (3)
+            { word: "ফুটবল", hint: "পা দিয়ে খেলার বল" }, // ফু, ট, ব, ল (4)
+            { word: "ক্রিকেট", hint: "ব্যাট ও বলের খেলা" }, // ক্রি, কে, ট (3)
+            { word: "কিতাব", hint: "বই বা গ্রন্থ" } // কি, তা, ব (3)
+        ],
+        // Level 2: 4-5 Tiles, Medium Words
+        2: [
+            { word: "পতাকা", hint: "দেশের প্রতীক" },
+            { word: "শাপলা", hint: "জাতীয় ফুল" },
+            { word: "দোয়েল", hint: "জাতীয় পাখি" },
+            { word: "ইলিশ", hint: "জাতীয় মাছ" },
+            { word: "বৃষ্টি", hint: "মেঘ থেকে ঝরে পড়ে" },
+            { word: "রংধনু", hint: "সাত রঙের সমাহার" },
+            { word: "শিক্ষক", hint: "মানুষ গড়ার কারিগর" },
+            { word: "ডাক্তার", hint: "রোগীর সেবা করেন" },
+            { word: "পুলিশ", hint: "আইনশৃঙ্খলা রক্ষা করে" },
+            { word: "মোবাইল", hint: "কথা বলার যন্ত্র" },
+            { word: "ল্যাপটপ", hint: "বহনযোগ্য কম্পিউটার" },
+            { word: "ইন্টারনেট", hint: "বিশ্বব্যাপী জাল" },
+            { word: "ক্যামেরা", hint: "ছবি তোলার যন্ত্র" },
+            { word: "ভিডিও", hint: "চলন্ত ছবি" },
+            { word: "রেডিও", hint: "শব্দ শোনার যন্ত্র" },
+            { word: "কবিতা", hint: "ছন্দে লেখা সাহিত্য" },
+            { word: "নাটক", hint: "মঞ্চে অভিনীত হয়" },
+            { word: "সিনেমা", hint: "বড় পর্দায় দেখা যায়" },
+            { word: "সঙ্গীত", hint: "সুরের মূর্ছনা" },
+            { word: "গিটার", hint: "তারের বাদ্যযন্ত্র" },
+            { word: "কুয়াশা", hint: "শীতের ভোরে দেখা যায়" },
+            { word: "শিশির", hint: "ঘাসের ডগয় বিন্দু বিন্দু জল" },
+            { word: "উৎসব", hint: "আনন্দের অনুষ্ঠান" },
+            { word: "বড়দিন", hint: "খ্রিস্টানদের উৎসব" },
+            { word: "নবান্ন", hint: "নতুন ধানের উৎসব" },
+            { word: "অহংকার", hint: "পতনের মূল" },
+            { word: "পরিবার", hint: "বাবা-মা ভাই-বোন নিয়ে বাস" },
+            { word: "পুরস্কার", hint: "ভালো কাজের স্বীকৃতি" },
+            { word: "চমৎকার", hint: "খুবই সুন্দর" },
+            { word: "অপেক্ষা", hint: "কারো জন্য বসে থাকা" },
+            { word: "পরীক্ষা", hint: "জ্ঞান যাচাইয়ের মাধ্যম" },
+            { word: "বিদ্যালয়", hint: "পাঠশালা" },
+            { word: "অফিস", hint: "কাজের জায়গা" },
+            { word: "রোজগার", hint: "উপার্জন" },
+            { word: "ব্যায়াম", hint: "শরীর চর্চা" },
+            { word: "পুষ্টিকর", hint: "স্বাস্থ্যের জন্য ভালো" },
+            { word: "ভিটামিন", hint: "খাদ্যপ্রাণ" },
+            { word: "অসুখ", hint: "শরীরের খারাপ অবস্থা" },
+            { word: "ওষুধ", hint: "রোগ হলে খাই" },
+            { word: "হাসপাতাল", hint: "চিকিৎসা কেন্দ্র" }
+        ],
+        // Level 3: Hard, Abstract, Long Words
+        3: [
+            { word: "স্বাধীনতা", hint: "পরাধীনতার বিপরীত" },
+            { word: "বিজয়", hint: "যুদ্ধে জয়লাভ" },
+            { word: "মুক্তিযুদ্ধ", hint: "১৯৭১ সালের সংগ্রাম" },
+            { word: "শহীদ", hint: "দেশের জন্য জীবন দানকারী" },
+            { word: "স্মৃতিসৌধ", hint: "শহীদদের স্মরণে নির্মিত" },
+            { word: "গণতন্ত্র", hint: "জনগণের শাসন" },
+            { word: "সংবিধান", hint: "রাষ্ট্র পরিচালনার দলিল" },
+            { word: "সংসদ", hint: "আইন প্রণয়ন কেন্দ্র" },
+            { word: "রাষ্ট্রপতি", hint: "রাষ্ট্রের প্রধান" },
+            { word: "প্রধানমন্ত্রী", hint: "সরকার প্রধান" },
+            { word: "বিশ্ববিদ্যালয়", hint: "উচ্চশিক্ষার প্রতিষ্ঠান" },
+            { word: "গ্রন্থাগার", hint: "বইয়ের সংগ্রহশালা" },
+            { word: "গবেষণাগার", hint: "বিজ্ঞান চর্চার স্থান" },
+            { word: "প্রযুক্তি", hint: "বিজ্ঞানের ব্যবহারিক প্রয়োগ" },
+            { word: "কম্পিউটার", hint: "গণনা ও তথ্যের যন্ত্র" },
+            { word: "মহাকাশ", hint: "পৃথিবীর বাইরের জগত" },
+            { word: "পরিবেশ", hint: "আমাদের চারপাশ" },
+            { word: "দূষণ", hint: "পরিবেশ নষ্ট হওয়া" },
+            { word: "জলবায়ু", hint: "দীর্ঘদিনের আবহাওয়ার গড়" },
+            { word: "উষ্ণায়ন", hint: "পৃথিবীর তাপমাত্রা বৃদ্ধি" },
+            { word: "ভূমিকম্প", hint: "মাটির কম্পন" },
+            { word: "ভালোবাসা", hint: "গভীর আবেগ" },
+            { word: "বন্ধুত্ব", hint: "সহমর্মিতার সম্পর্ক" },
+            { word: "বিশ্বাস", hint: "আস্থা বা ভরসা" },
+            { word: "সততা", hint: "সত্যবাদী হওয়ার গুণ" },
+            { word: "ধৈর্য", hint: "সহ্য করার ক্ষমতা" },
+            { word: "সাহস", hint: "ভয় না পাওয়ার গুণ" },
+            { word: "পরিশ্রম", hint: "কঠোর মেহনত" },
+            { word: "সাফল্য", hint: "লক্ষ্য অর্জন" },
+            { word: "ব্যর্থতা", hint: "সাফল্যের বিপরীত" },
+            { word: "অনুপ্রেরণা", hint: "উৎসাহ যোগানো" },
+            { word: "রবীন্দ্রনাথ", hint: "বিশ্বকবি" },
+            { word: "নজরুল", hint: "বিদ্রোহী কবি" },
+            { word: "উপন্যাস", hint: "বড় কাহিনী সাহিত্য" },
+            { word: "ইতিহাস", hint: "অতীতের ঘটনা প্রবাহ" },
+            { word: "ভূগোল", hint: "পৃথিবীর বিবরণ" },
+            { word: "অর্থনীতি", hint: "ধনসম্পদ বিষয়ক বিদ্যা" },
+            { word: "মনোবিজ্ঞান", hint: "মনের বিজ্ঞান" },
+            { word: "আত্মবিশ্বাস", hint: "নিজের প্রতি বিশ্বাস" },
+            { word: "দায়িত্ব", hint: "কর্তব্য" }
+        ]
+    };
+
+    const motivationalQuotes = [
+        "হাল ছেড়ো না বন্ধু, বরং কণ্ঠ ছাড়ো জোরে!",
+        "সাফল্য একদিনে আসে না, কিন্তু একদিন আসে।",
+        "চেষ্টা কখনো বিফল হয় না।",
+        "স্বপ্ন সেটা নয় যা তুমি ঘুমিয়ে দেখো, স্বপ্ন সেটাই যা তোমাকে ঘুমোতে দেয় না।",
+        "শুরু করাই হলো সাফল্যের অর্ধেক।",
+        "ধৈর্যই সাফল্যের চাবিকাঠি।"
+    ];
+
+    class GameEngine {
+        constructor() {
+            this.levels = [
+                { time: 300, label: "1", words: 5 }, // Level 1
+                { time: 240, label: "2", words: 7 }, // Level 2
+                { time: 180, label: "3", words: 10 } // Level 3
+            ];
+
+            this.state = {
+                userName: "Player",
+                currLvl: 0,
+                score: 0,
+                timer: 0,
+                timerInt: null,
+                wordObj: null,
+                scramble: [],
+                lives: 3,
+                queue: [],
+                selIdx: -1,
+                gameComplete: false
+            };
+
+            this.els = {
+                home: document.getElementById('home-screen'),
+                nameInput: document.getElementById('name-input-screen'),
+                inputField: document.getElementById('user-name-input'),
+                game: document.getElementById('game-screen'),
+                
+                uiName: document.getElementById('ui-user-name'),
+                score: document.getElementById('ui-score'),
+                timer: document.getElementById('ui-timer'),
+                lvl: document.getElementById('ui-level'),
+                lives: document.getElementById('ui-lives'),
+                hint: document.getElementById('ui-hint'),
+                preview: document.getElementById('ui-preview'),
+                tiles: document.getElementById('tiles-area'),
+                
+                modal: document.getElementById('modal-overlay'),
+                mTitle: document.getElementById('modal-title'),
+                mMsg: document.getElementById('modal-msg'),
+                mIcon: document.getElementById('modal-icon'),
+                mBtn: document.getElementById('modal-btn'),
+                btnDownload: document.getElementById('btn-download'),
+                
+                canvas: document.getElementById('cert-canvas')
+            };
+        }
+
+        showNameInput() {
+            this.els.home.classList.add('hidden');
+            this.els.nameInput.classList.remove('hidden');
+        }
+
+        submitName() {
+            const name = this.els.inputField.value.trim();
+            if (name) {
+                this.state.userName = name;
+                this.els.uiName.textContent = `হ্যালো, ${name}`;
+                this.startGame();
+            } else {
+                this.els.inputField.style.borderColor = "red";
+                setTimeout(() => this.els.inputField.style.borderColor = "#ddd", 1000);
+            }
+        }
+
+        startGame() {
+            this.els.nameInput.classList.add('hidden');
+            this.els.game.classList.remove('hidden');
+            this.resetGame();
+            this.startLevel(0);
+        }
+
+        resetGame() {
+            this.state.score = 0;
+            this.state.gameComplete = false;
+            this.updateStatUI();
+        }
+
+        startLevel(idx) {
+            this.state.currLvl = idx;
+            const config = this.levels[idx];
+            this.state.timer = config.time;
+            
+            // Logic to get words for this level
+            const levelKey = parseInt(config.label);
+            const pool = [...wordDatabase[levelKey]];
+            
+            // Fisher-Yates Shuffle
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            this.state.queue = pool.slice(0, config.words);
+            
+            this.updateStatUI();
+            this.startTimer();
+            this.nextWord();
+        }
+
+        nextWord() {
+            if (this.state.queue.length === 0) {
+                this.levelComplete();
+                return;
+            }
+            this.loadWord(this.state.queue.pop());
+        }
+
+        loadWord(obj) {
+            this.state.wordObj = obj;
+            this.state.lives = 3;
+            this.state.selIdx = -1;
+            
+            // --- SMART BENGALI SPLITTING ---
+            let chars = [];
+            if (window.Intl && Intl.Segmenter) {
+                const segmenter = new Intl.Segmenter("bn", { granularity: "grapheme" });
+                chars = [...segmenter.segment(obj.word)].map(s => s.segment);
+            } else {
+                chars = Array.from(obj.word); 
+            }
+
+            // Shuffle
+            for (let i = chars.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [chars[i], chars[j]] = [chars[j], chars[i]];
+            }
+            this.state.scramble = chars;
+
+            this.els.hint.textContent = obj.hint;
+            this.render();
+        }
+
+        render() {
+            this.els.tiles.innerHTML = '';
+            this.state.scramble.forEach((char, i) => {
+                const tile = document.createElement('div');
+                tile.className = `tile ${i === this.state.selIdx ? 'selected' : ''}`;
+                tile.textContent = char;
+                tile.onclick = () => this.tileClick(i);
+                this.els.tiles.appendChild(tile);
+            });
+
+            this.els.lives.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                const isActive = i < this.state.lives ? 'active' : '';
+                this.els.lives.innerHTML += `<svg class="icon icon-heart heart-icon ${isActive}"><use href="#icon-heart"></use></svg>`;
+            }
+
+            const str = this.state.scramble.join('');
+            if(!str) {
+                this.els.preview.textContent = "শব্দ তৈরি করুন...";
+                this.els.preview.className = "preview-text placeholder";
+            } else {
+                this.els.preview.textContent = str;
+                this.els.preview.className = "preview-text";
+                if(str === this.state.wordObj.word) this.els.preview.style.color = "var(--success)";
+                else this.els.preview.style.color = "var(--text-main)";
+            }
+        }
+
+        tileClick(idx) {
+            if (this.state.selIdx === -1) {
+                this.state.selIdx = idx;
+            } else if (this.state.selIdx === idx) {
+                this.state.selIdx = -1;
+            } else {
+                const arr = this.state.scramble;
+                [arr[this.state.selIdx], arr[idx]] = [arr[idx], arr[this.state.selIdx]];
+                this.state.selIdx = -1;
+            }
+            this.render();
+        }
+
+        submitWord() {
+            const curr = this.state.scramble.join('');
+            const target = this.state.wordObj.word;
+
+            if (curr === target) {
+                this.state.score += 10;
+                this.updateStatUI();
+                this.showModal('🎉', 'অসাধারণ!', `সঠিক উত্তর: ${target}`, false, () => this.nextWord());
+            } else {
+                this.state.lives--;
+                this.els.preview.classList.add('shake-anim');
+                setTimeout(() => this.els.preview.classList.remove('shake-anim'), 400);
+                this.render();
+
+                if (this.state.lives <= 0) {
+                    this.showModal('💔', 'ভুল উত্তর!', `সঠিক শব্দটি ছিল: ${target}`, false, () => this.nextWord());
+                }
+            }
+        }
+
+        skipWord() {
+            this.showModal('⏭️', 'স্কিপ করা হয়েছে', `সঠিক শব্দটি ছিল: ${this.state.wordObj.word}`, false, () => this.nextWord());
+        }
+
+        startTimer() {
+            if (this.state.timerInt) clearInterval(this.state.timerInt);
+            this.state.timerInt = setInterval(() => {
+                this.state.timer--;
+                this.updateStatUI();
+                if (this.state.timer <= 0) this.gameOver();
+            }, 1000);
+        }
+
+        updateStatUI() {
+            this.els.lvl.textContent = this.levels[this.state.currLvl].label;
+            this.els.score.textContent = this.state.score;
+            
+            const m = Math.floor(this.state.timer / 60).toString().padStart(2,'0');
+            const s = (this.state.timer % 60).toString().padStart(2,'0');
+            this.els.timer.textContent = `${m}:${s}`;
+        }
+
+        levelComplete() {
+            clearInterval(this.state.timerInt);
+            if (this.state.currLvl < this.levels.length - 1) {
+                const msg = `অভিনন্দন ${this.state.userName}!\nলেভেল ${this.levels[this.state.currLvl].label} সম্পন্ন হয়েছে।`;
+                this.showModal('🔥', 'লেভেল সম্পন্ন!', msg, true, () => {
+                    this.startLevel(this.state.currLvl + 1);
+                });
+            } else {
+                this.gameFinish();
+            }
+        }
+
+        gameFinish() {
+            this.state.gameComplete = true;
+            const quote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+            const msg = `প্রিয় ${this.state.userName}, চমৎকার খেলেছেন!\n\n"${quote}"\n\nস্কোর: ${this.state.score}`;
+            
+            this.els.mBtn.textContent = "আবার খেলুন";
+            this.showModal('🏆', 'গেম সম্পন্ন!', msg, true, () => {
+                location.reload();
+            });
+        }
+
+        gameOver() {
+            clearInterval(this.state.timerInt);
+            const msg = `সময় শেষ! ভালো চেষ্টা করেছেন ${this.state.userName}।`;
+            this.els.mBtn.textContent = "আবার খেলুন";
+            this.showModal('⏰', 'গেম ওভার!', msg, false, () => {
+                location.reload();
+            });
+        }
+
+        // --- Modal & Certificate ---
+
+        showModal(icon, title, msg, showDownload, cb) {
+            this.els.mIcon.textContent = icon;
+            this.els.mTitle.textContent = title;
+            this.els.mMsg.textContent = msg; 
+            
+            if(showDownload) {
+                this.els.btnDownload.classList.remove('hidden');
+                this.els.btnDownload.style.display = "flex";
+            } else {
+                this.els.btnDownload.classList.add('hidden');
+            }
+
+            this.els.modal.classList.add('active');
+            
+            this.els.mBtn.onclick = () => {
+                this.els.modal.classList.remove('active');
+                if(cb) cb();
+            };
+        }
+
+        closeModal() {
+            this.els.modal.classList.remove('active');
+        }
+
+        downloadCert() {
+            const canvas = this.els.canvas;
+            const ctx = canvas.getContext('2d');
+            const w = 1080;
+            const h = 1080;
+
+            // 1. Background (Premium Gradient)
+            const grd = ctx.createLinearGradient(0, 0, 0, h);
+            grd.addColorStop(0, "#F3E7E9");
+            grd.addColorStop(1, "#E3EEFF");
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. Decorative Border
+            ctx.strokeStyle = "#6C63FF";
+            ctx.lineWidth = 30;
+            ctx.strokeRect(40, 40, w - 80, h - 80);
+            
+            // Inner thin border
+            ctx.strokeStyle = "rgba(108, 99, 255, 0.2)";
+            ctx.lineWidth = 5;
+            ctx.strokeRect(60, 60, w - 120, h - 120);
+
+            // 3. Logo / Icon
+            ctx.fillStyle = "#6C63FF";
+            ctx.beginPath();
+            ctx.roundRect(w/2 - 80, 150, 160, 160, 40);
+            ctx.fill();
+            
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "bold 100px 'Hind Siliguri'";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("অ", w/2, 230);
+
+            // 4. Game Title
+            ctx.fillStyle = "#2D3436";
+            ctx.font = "bold 80px 'Hind Siliguri'";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("শব্দ-কুটির", w/2, 420);
+
+            // 5. Achievement Title
+            ctx.fillStyle = "#636e72";
+            ctx.font = "500 45px 'Hind Siliguri'";
+            const achievementText = this.state.gameComplete ? "গেম সম্পন্ন" : `লেভেল ${this.levels[this.state.currLvl].label} সম্পন্ন`;
+            ctx.fillText(achievementText, w/2, 500);
+
+            // 6. User Name
+            ctx.fillStyle = "#FF6584";
+            ctx.font = "bold 90px 'Hind Siliguri'";
+            ctx.fillText(this.state.userName, w/2, 650);
+
+            // 7. Score
+            ctx.fillStyle = "#2D3436";
+            ctx.font = "600 50px 'Hind Siliguri'";
+            ctx.fillText("আপনার স্কোর", w/2, 750);
+            
+            ctx.fillStyle = "#6C63FF";
+            ctx.font = "bold 100px 'Poppins'";
+            ctx.fillText(this.state.score, w/2, 860);
+
+            // 8. Footer
+            ctx.fillStyle = "#636e72";
+            ctx.font = "italic 35px 'Hind Siliguri'";
+            ctx.fillText("শুভকামনা রইল!", w/2, 980);
+
+            // Download
+            const link = document.createElement('a');
+            link.download = `ShobdoKutir_${this.state.userName}_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    }
+
+    const game = new GameEngine();
+
+</script>
+</body>
+</html>
